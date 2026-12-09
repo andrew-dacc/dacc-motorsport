@@ -55,8 +55,12 @@ jobs:
 
           downloaded = 0
 
-          for entry in ftp.nlst():
-              name = entry.rsplit("/", 1)[-1]
+          entries = []
+          ftp.retrlines("LIST", entries.append)
+
+          for entry in entries:
+            name = entry.split()[-1]
+            entry = name
 
               if not re.fullmatch(
                   r"\d{6}_\d{6}_[A-Za-z0-9]+\.json", name

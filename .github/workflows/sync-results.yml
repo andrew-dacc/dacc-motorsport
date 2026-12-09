@@ -41,10 +41,7 @@ jobs:
           folder = Path("results")
           folder.mkdir(exist_ok=True)
 
-          ftp = ftplib.FTP_TLS(
-              context=ssl.create_default_context(),
-              timeout=30
-          )
+          ftp = ftplib.FTP(timeout=30)
           ftp.connect(
               os.environ["FTP_HOST"],
               int(os.environ["FTP_PORT"])
@@ -53,7 +50,6 @@ jobs:
               os.environ["FTP_USER"],
               os.environ["FTP_PASSWORD"]
           )
-          ftp.prot_p()
           ftp.set_pasv(True)
           ftp.cwd("/results")
 

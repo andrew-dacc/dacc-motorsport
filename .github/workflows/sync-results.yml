@@ -32,7 +32,6 @@ jobs:
           python3 <<'PY'
           import os
           import ftplib
-          import ssl
           import json
           import re
           import io
@@ -53,14 +52,20 @@ jobs:
           ftp.set_pasv(True)
           ftp.cwd("/results")
 
-          downloaded = 0
+          print("Connected to G-Portal")
 
           entries = []
           ftp.retrlines("LIST", entries.append)
 
+          print("Directory entries:", len(entries))
+
+          downloaded = 0
+
           for entry in entries:
-            name = entry.split()[-1]
-            entry = name
+              if not entry.strip():
+                  continue
+
+              name = entry.split()[-1]
 
               if not re.fullmatch(
                   r"\d{6}_\d{6}_[A-Za-z0-9]+\.json", name
@@ -74,14 +79,14 @@ jobs:
 
               buffer = io.BytesIO()
               ftp.retrbinary(
-                  "RETR " + entry, buffer.write
+                  "RETR " + name, buffer.write
               )
               data = buffer.getvalue()
 
               try:
                   result = json.loads(data)
               except (ValueError, UnicodeError):
-                  print("Incomplete or invalid:", name)
+                  print("Invalid JSON:", name)
                   continue
 
               if not isinstance(result, dict):

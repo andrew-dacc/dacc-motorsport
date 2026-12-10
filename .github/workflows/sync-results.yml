@@ -3,7 +3,7 @@ name: Sync ACC Results
 
 on:
   schedule:
-    - cron: '15,45 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
